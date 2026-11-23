@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String           @id @default(cuid())
+  name             String
+  email            String           @unique
+  passwordHash     String
+  referralCode     String           @unique
+  referredById     String?
+  referredBy       User?            @relation("UserReferrals", fields: [referredById], references: [id])
+  referrals        User[]           @relation("UserReferrals")
+  createdAt        DateTime         @default(now())
+  demoBalancePaise Int              @default(1000000)
+  referralBalanceCents Int          @default(0)
+  sessions         Session[]
+  transactions     Transaction[]
+  memberships      Membership[]
+  completions      TaskCompletion[]
+  planPurchases    PlanPurchase[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Package {
+  id           String       @id @default(cuid())
+  name         String       @unique
+  description  String
+  pricePaise   Int
+  durationDays Int
+  active       Boolean      @default(true)
+  memberships  Membership[]
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  packageId String
+  startsAt  DateTime @default(now())
+  endsAt    DateTime
+  status    String   @default("ACTIVE")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package   Package  @relation(fields: [packageId], references: [id])
+
+  @@index([userId, status])
+}
+
+model Transaction {
+  id             String   @id @default(cuid())
+  userId         String
+  type           String
+  status         String   @default("POSTED")
+  amountPaise    Int
+  description    String
+  idempotencyKey String   @unique
+  reference      String?
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model PlanPurchase {
+  id               String   @id @default(cuid())
+  userId           String
+  principalPaise   Int
+  dailyReturnPaise Int
+  purchasedAt      DateTime @default(now())
+  lastReturnAt     DateTime @default(now())
+  status           String   @default("ACTIVE")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, purchasedAt])
+}
+
+model DailyTask {
+  id          String           @id @default(cuid())
+  title       String
+  description String
+  rewardPaise Int              @default(0)
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  completions TaskCompletion[]
+}
+
+model TaskCompletion {
+  id          String    @id @default(cuid())
+  userId      String
+  taskId      String
+  completedAt DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task        DailyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taskId])
+  @@index([userId, completedAt])
+}
