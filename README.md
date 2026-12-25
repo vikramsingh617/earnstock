@@ -1,40 +1,48 @@
-﻿# EarnStock
+# EarnStock
 
-A local membership and activity app built with Next.js, Prisma and SQLite. It includes a virtual wallet and fake-currency plan simulator; it does not accept or pay real money.
+A local membership and activity app with a virtual wallet and fake-currency plan simulator. **It does not accept or pay real money** — all balances, deposits, withdrawals and returns are virtual demo credits with no cash value, and no bank or UPI transfer occurs.
 
-## Requirements
+## Features
 
-- Node.js 20.9 or newer
-- npm
+- Account registration and sign-in with scrypt password hashing
+- HTTP-only expiring sessions, stored as hashes in SQLite
+- New accounts start with ₹10,000 of fake demo balance
+- Persistent daily-task completion and free membership activation (Starter / Explorer packages)
+- Referral links — a referred signup adds a virtual USD 10 reward
+- Virtual wallet with deposit/withdrawal forms (₹900 minimum withdrawal) and full history
+- Twelve fake-currency plans (₹200–₹50,000); buying a plan deducts fake balance and one simulated 10% return can be claimed every 24 hours per plan
+- Payment-method preview (UPI, card, net banking, wallet) — preview only, no real payments
+- Separate pages for overview, wallet, plans, tasks, memberships, referrals and activity
 
-## Run locally
+## Tech Stack
 
-```powershell
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Database:** Prisma 6 with SQLite (`prisma/dev.db`)
+- **Styling:** Tailwind CSS 3, Lucide icons
+- **Validation:** Zod
+
+## How to Run
+
+Requirements: Node.js 20.9+ and npm.
+
+```bash
 npm install
-Copy-Item .env.example .env
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm run db:generate
 npm run db:setup
 npm run dev
 ```
 
-Open http://localhost:3000 and create an account. New accounts start with INR 10,000 of fake demo balance. The SQLite database is stored at `prisma/dev.db`.
+Open http://localhost:3000 and create an account.
 
-## Included features
+Other scripts: `npm run build`, `npm run start`, `npm run lint` (type-check), `npm run db:migrate`.
 
-- Account registration and sign-in with scrypt password hashing
-- HTTP-only expiring sessions stored as hashes in SQLite
-- Persistent task completion and free membership activation
-- Referral links; a referred signup adds a virtual USD 10 reward
-- Virtual wallet with deposit and withdrawal forms; INR 900 minimum withdrawal
-- Wallet history for deposits, withdrawals, plan purchases and simulated returns
-- Local demo-credit buttons for adding fake balance
-- Twelve fake-currency plans, INR 200 to INR 50,000
-- Buying a plan deducts fake balance; one simulated 10% return can be claimed every 24 hours per plan
-- Payment method preview with UPI, card, net banking and wallet options
-- Separate overview, wallet, plans, tasks, memberships, referrals and activity pages
+## Notes
 
-All balances and returns are virtual and have no cash value. Wallet deposits and withdrawals only change fake demo credits. No bank or UPI transfer occurs. Demo-credit additions are intended for the local project preview.
+SQLite is intended for local development and single-instance use. Before any public deployment, move to a managed database and add production rate limits, monitoring and a security review. Connecting a real payment provider would require its own server-side order creation, signature validation, webhook handling and approval process. Do not expose demo credits as real funds.
 
-## Deploying
+## Author
 
-SQLite is intended for local development and single-instance use. Before a public deployment, move to a managed database, add production rate limits and monitoring, and review account security. Connecting a payment provider requires its own server-side order creation, signature validation, webhook handling, credentials and approval process. Do not expose demo credits as real funds.
+**Vikram Singh**
+- GitHub: https://github.com/vikramsingh617
+- LinkedIn: http://www.linkedin.com/in/vikramsingh617
